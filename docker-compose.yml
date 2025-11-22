@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: demo-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - demo-net
+
+  app:
+    image: php:8.2-apache
+    container_name: demo-app
+    restart: always
+    volumes:
+      - ./app:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: testdb
+      DB_USER: testuser
+      DB_PASSWORD: testpass
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+
+volumes:
+  db_data:
